@@ -56,18 +56,24 @@ pipeline {
 
         stage('OWASP Dependency Check') {
             steps {
-                dependencyCheck additionalArguments: '''
-                    --scan ./
-                    --format HTML
-                    --format XML
-                    --out ./dependency-check-report
-                    --prettyPrint
-                ''', odcInstallation: 'OWASP-DC'
+                withCredentials([string(
+                    credentialsId: 'nvd-api-key',
+                    variable: 'NVD_API_KEY'
+                )]) {
+                    dependencyCheck additionalArguments: """
+                        --scan ./
+                        --format HTML
+                        --format XML
+                        --out ./dependency-check-report
+                        --prettyPrint
+                        --nvdApiKey ${NVD_API_KEY}
+                    """, odcInstallation: 'OWASP-DC'
 
-                dependencyCheckPublisher \
-                    pattern: 'dependency-check-report/dependency-check-report.xml'
+                    dependencyCheckPublisher \
+                        pattern: 'dependency-check-report/dependency-check-report.xml'
 
-                echo "✅ OWASP dependency check done"
+                    echo "✅ OWASP dependency check done"
+                }
             }
         }
 
