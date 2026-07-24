@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: hotstar-frontend
-          image: shrinivas2616/hotstar-frontend:latest
+          image: shrinivas2616/hotstar-frontend:4
           ports:
             - containerPort: 80
           resources:
